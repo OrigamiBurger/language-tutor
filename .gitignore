@@ -7,3 +7,9 @@ docs/
 # Python artifacts
 __pycache__/
 *.pyc
+backend/.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local environment (the committed example is .env.example; real .env never)
+.env
