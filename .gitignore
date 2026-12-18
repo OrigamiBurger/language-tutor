@@ -13,3 +13,7 @@ backend/.venv/
 
 # Local environment (the committed example is .env.example; real .env never)
 .env
+
+# Local runtime artifacts created by 0b (SQLite DB + WAL sidecars, media dir)
+backend/db.sqlite3*
+backend/media/
