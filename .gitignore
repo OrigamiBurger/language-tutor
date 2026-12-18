@@ -1,0 +1,6 @@
+# Keep design docs local
+docs/
+
+# Python artifacts
+__pycache__/
+*.pyc

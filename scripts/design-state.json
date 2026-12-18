@@ -1,0 +1,178 @@
+{
+  "0a": {
+    "status": "done",
+    "note": "designed and independently reviewed 2026-12-12, before design_slices.py existed"
+  },
+  "0b": {
+    "status": "done",
+    "timestamp": "2026-12-13T16:57:16+00:00"
+  },
+  "0c": {
+    "status": "done",
+    "timestamp": "2026-12-13T17:07:38+00:00"
+  },
+  "0d": {
+    "status": "done",
+    "timestamp": "2026-12-13T17:22:36+00:00"
+  },
+  "0e": {
+    "status": "done",
+    "timestamp": "2026-12-13T19:40:26+00:00"
+  },
+  "0f": {
+    "status": "done",
+    "timestamp": "2026-12-13T20:10:50+00:00"
+  },
+  "1a": {
+    "status": "done",
+    "timestamp": "2026-12-13T21:01:46+00:00"
+  },
+  "1b": {
+    "status": "done",
+    "timestamp": "2026-12-13T23:44:00+00:00"
+  },
+  "1c": {
+    "status": "done",
+    "timestamp": "2026-12-14T01:35:19+00:00"
+  },
+  "1d": {
+    "status": "done",
+    "timestamp": "2026-12-14T02:05:50+00:00"
+  },
+  "1e": {
+    "status": "done",
+    "timestamp": "2026-12-14T02:30:26+00:00"
+  },
+  "1f": {
+    "status": "done",
+    "timestamp": "2026-12-14T03:07:55+00:00"
+  },
+  "2a": {
+    "status": "done",
+    "timestamp": "2026-12-14T03:37:15+00:00"
+  },
+  "2b": {
+    "status": "done",
+    "timestamp": "2026-12-15T14:46:42+00:00"
+  },
+  "2c": {
+    "status": "done",
+    "timestamp": "2026-12-15T15:25:24+00:00"
+  },
+  "2d": {
+    "status": "done",
+    "timestamp": "2026-12-15T16:10:18+00:00"
+  },
+  "2e": {
+    "status": "done",
+    "timestamp": "2026-12-15T16:45:55+00:00"
+  },
+  "2f": {
+    "status": "done",
+    "timestamp": "2026-12-15T17:26:15+00:00"
+  },
+  "3a": {
+    "status": "done",
+    "timestamp": "2026-12-15T18:13:26+00:00"
+  },
+  "3b": {
+    "status": "done",
+    "timestamp": "2026-12-15T18:49:19+00:00"
+  },
+  "3c": {
+    "status": "done",
+    "timestamp": "2026-12-15T19:31:17+00:00"
+  },
+  "3d": {
+    "status": "done",
+    "timestamp": "2026-12-15T20:00:22+00:00"
+  },
+  "3e": {
+    "status": "done",
+    "timestamp": "2026-12-15T20:25:54+00:00"
+  },
+  "3f": {
+    "status": "done",
+    "timestamp": "2026-12-16T00:44:29+00:00"
+  },
+  "3g": {
+    "status": "done",
+    "timestamp": "2026-12-16T16:08:40+00:00"
+  },
+  "4a": {
+    "status": "done",
+    "timestamp": "2026-12-16T17:49:13+00:00"
+  },
+  "4b": {
+    "status": "done",
+    "timestamp": "2026-12-16T19:21:18+00:00"
+  },
+  "4c": {
+    "status": "done",
+    "timestamp": "2026-12-16T20:20:05+00:00"
+  },
+  "4d": {
+    "status": "done",
+    "timestamp": "2026-12-16T21:12:49+00:00"
+  },
+  "4e": {
+    "status": "done",
+    "timestamp": "2026-12-16T22:29:45+00:00"
+  },
+  "4f": {
+    "status": "done",
+    "timestamp": "2026-12-16T23:48:07+00:00"
+  },
+  "5a": {
+    "status": "done",
+    "timestamp": "2026-12-17T01:10:26+00:00"
+  },
+  "5b": {
+    "status": "done",
+    "timestamp": "2026-12-17T02:47:24+00:00"
+  },
+  "5c": {
+    "status": "done",
+    "timestamp": "2026-12-17T03:51:46+00:00"
+  },
+  "5d": {
+    "status": "done",
+    "timestamp": "2026-12-17T05:00:35+00:00"
+  },
+  "5e": {
+    "status": "done",
+    "timestamp": "2026-12-17T05:56:24+00:00"
+  },
+  "5f": {
+    "status": "done",
+    "timestamp": "2026-12-17T06:52:04+00:00"
+  },
+  "6a": {
+    "status": "done",
+    "timestamp": "2026-12-17T07:39:08+00:00"
+  },
+  "6b": {
+    "status": "done",
+    "timestamp": "2026-12-17T08:17:22+00:00"
+  },
+  "6c": {
+    "status": "done",
+    "timestamp": "2026-12-17T08:56:29+00:00"
+  },
+  "7a": {
+    "status": "done",
+    "timestamp": "2026-12-17T09:35:55+00:00"
+  },
+  "7b": {
+    "status": "done",
+    "timestamp": "2026-12-17T10:17:31+00:00"
+  },
+  "7c": {
+    "status": "done",
+    "timestamp": "2026-12-17T11:04:12+00:00"
+  },
+  "7d": {
+    "status": "done",
+    "timestamp": "2026-12-17T12:10:22+00:00"
+  }
+}
