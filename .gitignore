@@ -1,6 +1,9 @@
 # Keep design docs local
 docs/
 
+# Local agent config
+.opencode/
+
 # Python artifacts
 __pycache__/
 *.pyc
