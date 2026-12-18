@@ -38,7 +38,7 @@ doctor:
 	@echo "uv:     $$(uv --version)"
 	@echo "python: $$(uv --directory backend run python --version 2>&1)"
 	@echo "node:   $$(node --version)"
-	@echo "pnpm:   $$(pnpm --version)"
+	@echo "pnpm:   $$(pnpm --dir frontend --version 2>&1 | tail -1) (pinned via packageManager)"
 
 clean:
 	rm -rf backend/.pytest_cache backend/.ruff_cache frontend/dist frontend/node_modules/.vite
