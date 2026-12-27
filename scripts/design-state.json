@@ -1,7 +1,7 @@
 {
   "0a": {
-    "status": "done",
-    "note": "designed and independently reviewed 2026-12-12, before design_slices.py existed"
+    "note": "designed and independently reviewed 2026-12-12, before design_slices.py existed",
+    "status": "done"
   },
   "0b": {
     "status": "done",
@@ -53,23 +53,7 @@
   },
   "2b": {
     "status": "done",
-    "timestamp": "2026-12-15T14:46:42+00:00"
-  },
-  "2c": {
-    "status": "done",
-    "timestamp": "2026-12-15T15:25:24+00:00"
-  },
-  "2d": {
-    "status": "done",
-    "timestamp": "2026-12-15T16:10:18+00:00"
-  },
-  "2e": {
-    "status": "done",
-    "timestamp": "2026-12-15T16:45:55+00:00"
-  },
-  "2f": {
-    "status": "done",
-    "timestamp": "2026-12-15T17:26:15+00:00"
+    "timestamp": "2026-12-27T16:35:15+00:00"
   },
   "3a": {
     "status": "done",
