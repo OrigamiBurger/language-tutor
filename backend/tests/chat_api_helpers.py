@@ -154,6 +154,13 @@ async def set_profile_language(language: str) -> None:
 
 
 def chat_bodies(fake) -> list:
-    """The `messages` bodies of the fake server's chat requests, in order
-    (context assertions)."""
-    return [r["body"]["messages"] for r in fake.requests if r["path"] == "/v1/chat/completions"]
+    """The `messages` bodies of the fake server's streaming chat requests, in
+    order (context assertions). 1e's title hook adds non-streaming `chat()`
+    requests to the same path — they are not turn context, so they are
+    excluded (the stream flag is the discriminator: turns stream, titles
+    don't)."""
+    return [
+        r["body"]["messages"]
+        for r in fake.requests
+        if r["path"] == "/v1/chat/completions" and r["body"].get("stream") is True
+    ]

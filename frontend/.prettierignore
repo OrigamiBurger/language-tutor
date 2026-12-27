@@ -1,2 +1,6 @@
 dist/
 pnpm-lock.yaml
+# Slice 1f: Playwright run artifacts (gitignored) — never format-checked.
+test-results/
+playwright-report/
+e2e/run/

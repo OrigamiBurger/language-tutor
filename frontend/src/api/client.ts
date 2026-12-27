@@ -43,9 +43,18 @@ const SERVER_ERROR_CODES: ReadonlySet<string> = new Set<ServerErrorCode>([
   'model_not_configured',
 ]);
 
-const NETWORK_ERROR_MESSAGE = "Can't reach the Tutor server. Is it running? (`make dev-backend`)";
-const UNEXPECTED_RESPONSE_MESSAGE = 'The server returned an unexpected response.';
+export const NETWORK_ERROR_MESSAGE =
+  "Can't reach the Tutor server. Is it running? (`make dev-backend`)";
+export const UNEXPECTED_RESPONSE_MESSAGE = 'The server returned an unexpected response.';
 const ENVELOPE_FALLBACK_MESSAGE = 'Request failed.';
+
+/** 0b's inner envelope object (0f's SSE `error` event carries it verbatim;
+ *  exported so `sse.ts` reuses the type instead of re-typing it). */
+export interface EnvelopeError {
+  code: string;
+  message: string;
+  details: Record<string, unknown>;
+}
 
 /**
  * erasableSyntaxOnly forbids parameter properties, so the readonly fields
@@ -70,13 +79,7 @@ export class ApiError extends Error {
   }
 }
 
-interface Envelope {
-  code: string;
-  message: string;
-  details: Record<string, unknown>;
-}
-
-function extractEnvelope(body: unknown): Envelope | null {
+export function extractEnvelope(body: unknown): EnvelopeError | null {
   if (typeof body !== 'object' || body === null) return null;
   const error = (body as { error?: unknown }).error;
   if (typeof error !== 'object' || error === null) return null;
@@ -92,6 +95,18 @@ function extractEnvelope(body: unknown): Envelope | null {
     details:
       typeof details === 'object' && details !== null ? (details as Record<string, unknown>) : {},
   };
+}
+
+/**
+ * The envelope → ApiError mapping (0d's rule, reused by 0f's `sse.ts` for
+ * both non-2xx bodies and in-band SSE `error` events — `status` null marks
+ * an in-band failure over a 2xx transport).
+ */
+export function apiErrorFromEnvelope(envelope: EnvelopeError, status: number | null): ApiError {
+  const code: ApiErrorCode = SERVER_ERROR_CODES.has(envelope.code)
+    ? (envelope.code as ServerErrorCode)
+    : 'unexpected_response';
+  return new ApiError(code, envelope.message, status, envelope.details);
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -123,10 +138,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
   const envelope = extractEnvelope(body);
   if (envelope !== null) {
-    const code: ApiErrorCode = SERVER_ERROR_CODES.has(envelope.code)
-      ? (envelope.code as ServerErrorCode)
-      : 'unexpected_response';
-    throw new ApiError(code, envelope.message, response.status, envelope.details);
+    throw apiErrorFromEnvelope(envelope, response.status);
   }
 
   throw new ApiError('unexpected_response', UNEXPECTED_RESPONSE_MESSAGE, response.status, {});

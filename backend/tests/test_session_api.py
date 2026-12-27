@@ -37,6 +37,7 @@ SESSION_KEYS = {
     "updated_at",
     "tags",
     "message_count",
+    "depth",  # 1c's additive amendment (contracts registry: Session.depth row)
 }
 
 MESSAGE_KEYS = {
@@ -50,6 +51,10 @@ MESSAGE_KEYS = {
     "superseded",
     "created_at",
 }
+
+# 1c's additive amendment: assistant messages in the detail payload carry
+# `versions`; user messages and the by-id payload (unchanged) never do.
+MESSAGE_KEYS_ASSISTANT = MESSAGE_KEYS | {"versions"}
 
 
 async def test_create_defaults_tags_and_profile_snapshot(api_server):
@@ -133,7 +138,8 @@ async def test_list_and_detail_shapes(api_server):
         assert [m["seq"] for m in detail["messages"]] == [1, 2]  # seq order
         assert [m["text"] for m in detail["messages"]] == ["hola", "hola!"]
         for m in detail["messages"]:
-            assert set(m) == MESSAGE_KEYS
+            expected = MESSAGE_KEYS_ASSISTANT if m["role"] == "assistant" else MESSAGE_KEYS
+            assert set(m) == expected
         assert detail["message_count"] == 2
 
         missing = await client.get("/api/sessions/999999")

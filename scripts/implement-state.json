@@ -23,6 +23,12 @@
     "status": "done",
     "timestamp": "2026-12-27T04:42:51+00:00"
   },
+  "0f": {
+    "attempts": 1,
+    "reason": "The vertical spine is present, wired, and tested: POST /api/llm/stream is registered (config/urls.py diff -> llm/urls.py -> views.stream_view) with pre-header 400 validation (details.field=messages) / 409 model_not_configured / 503 db_unavailable enveloped errors and a metadata -> delta* -> exactly-one-terminal SSE generator with : keep-alive on a tunable KEEP_ALIVE_SECONDS (backend/llm/views.py:98-141; T-0f-1/4/5 pin wire order, single-line framing, connect-error metadata-first, and disconnect propagation to the fake server); src/api/sse.ts implements the sseFetch contract reusing 0d's ApiError/envelope mapping via additive client.ts exports (T-0f-6's 9 tests pin chunk splits, CRLF/comment tolerance, unknown-event ignoring, the three abort races, truncation, non-2xx mapping, and in-band error); /dev/stream is DEV-gated in routeTree.tsx with T-0d-1's pin amended per the registry, and the demo page's Stop/partial/Regenerate, specific error banner, intact draft, Enter/Shift+Enter, whitespace-send block, and coalesced aria-live region are pinned by T-0f-7/8/9. Test counts reconcile with the implementation record (backend 14, sse-client 9, page+routes 4), the runner's make check gate passed, and the diff adds no deps, env names, error codes, or contract changes.",
+    "status": "done",
+    "timestamp": "2026-12-27T06:19:00+00:00"
+  },
   "1a": {
     "status": "done",
     "timestamp": "2026-12-18T07:39:39+00:00"
@@ -30,6 +36,30 @@
   "1b": {
     "status": "done",
     "timestamp": "2026-12-18T08:34:22+00:00"
+  },
+  "1c": {
+    "attempts": 1,
+    "reason": "All 13 named tests (T-1c-1..13) exist with the doc's exact names, none skipped, all asserting behavior (request bodies, endpoint paths, UI state, ordering, absence of stub buttons); the contract deltas are implemented as written \u2014 Session.depth (migration 0002, create/PATCH validation incl. mid-stream PATCH pinned by T-1c-12's read_sse on_event leg), read-time versions filtering (services.py versions_map slot walk), demo retirement (config/urls.py has no llm include, backend/llm has no views.py/urls.py, no /dev/stream in the 13-path tree per T-1c-13) \u2014 and /chat/$sessionId + / are wired to live ChatSessionPage/HomePage components with the sheet modal, composer rules, chips, version dialog, depth control, and coalesced aria-live region; no placeholders or stubs found. Runner gate: status built, make check passed.",
+    "status": "done",
+    "timestamp": "2026-12-27T08:42:41+00:00"
+  },
+  "1d": {
+    "attempts": 1,
+    "reason": "Every must-have item is present and wired: the prompts app (bundle.py + stance.py, registered in INSTALLED_APPS, no models/migrations) assembles the per-request system bundle from Session.learning_stance/depth/target_language + LearnerProfile.cefr_level and prepends it at 1b's build_model_messages() seam, which all three streaming paths (send/regenerate/edit) use before streaming; the reveal rule runs at the done write only (stopped=False), strips the final whitespace-tolerant [[revealed]] line and sets Message.revealed, unconditional on stance. Named tests T-1d-1..6 exist, assert behavior over the fake server (no skips), and a targeted re-run of both 1d test files passed 8/8 on top of the runner's green make check; V-1d-1 (real-model stance procedure) is unverifiable here, which the slice doc itself records as unknown until that procedure.",
+    "status": "done",
+    "timestamp": "2026-12-27T09:05:01+00:00"
+  },
+  "1e": {
+    "attempts": 1,
+    "reason": "All nine named tests (T-1e-1..9) exist with the doc's exact names, none skipped, and pass on a targeted re-run (backend 5/5 via pytest; frontend 3 files/4 tests via vitest) on top of the runner's green make check. The backend list filters/management PATCH (services.py list_sessions_worker/patch_session_worker, views.py validation) and the post-terminal title hook (sessions/titles.py: state guard, guarded title_is_manual=False write, 60-char fallback, chat() never stream_chat) plus the wired frontend surfaces (routeTree /history -> HistoryPage, ResumePill on ChatSessionPage with scroll-to-last + Continue focus via additive Composer inputRef, RecentSessionsCard on HomePage) match contracts registry rows 38-39 as recorded; no placeholder/stub code found and all four recorded deviations confirmed in the diff.",
+    "status": "done",
+    "timestamp": "2026-12-27T11:12:43+00:00"
+  },
+  "1f": {
+    "attempts": 1,
+    "reason": "Every acceptance item is present, wired, and behavior-tested: the condensation hook fires post-terminal at exactly 1b's two assistant-write points (views.py:174 done, :187 stop \u2014 grep confirms no other callers, so never mid-stream/error/request), with the len//4 trigger at 6000, keep-tail 20, guarded monotonic write, and untouched rows (condensation.py; T-1f-1..4 pin noop/fold/merge/failure-retry); the seam rides the summary block in 1d's single system message and excludes seq <= summary_upto (services.py build_model_messages; T-1f-5 pins exact content, one system message, no stored system role); CondensationNotice is mounted above the transcript scroll Box iff summary_upto > 0 (ChatSessionPage.tsx:173; T-1f-6); the G-8 audit covers every reachable code leg (T-1f-7); prompts/condense.py matches the archived draft verbatim with CONDENSE_PROMPT_VERSION 1f-v0, TURN_MAX 2000, SUMMARY_MAX 4000. The E2E harness contract holds (additive make e2e outside check, globalSetup lifecycle with loud port preflight, fresh DB via DATABASE_PATH value override, stub on 8213, 0e-settings PATCH with override assert, pidfiles + process-group kill, teardown port-release wait; env overrides are values of 0a \u00a75.3's reserved names only). The runner's gate covered make check only, so I re-ran the targeted E-1f specs: make e2e \u2192 3 passed (11.1s), ports free and no stray processes after teardown.",
+    "status": "done",
+    "timestamp": "2026-12-27T12:34:41+00:00"
   },
   "6a": {
     "status": "done",

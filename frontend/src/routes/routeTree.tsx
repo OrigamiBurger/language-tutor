@@ -2,13 +2,19 @@ import { createRootRoute, createRoute } from '@tanstack/react-router';
 import { AppShell } from '../app/AppShell';
 import { NotFound } from '../app/NotFound';
 import { PlaceholderScreen } from '../app/PlaceholderScreen';
+import { ChatSessionPage } from '../chat/ChatSessionPage';
+import { HistoryPage } from '../history/HistoryPage';
+import { HomePage } from '../home/HomePage';
 import { SettingsPage } from '../settings/SettingsPage';
 
 /**
  * Code-based route tree (slice doc decisions 1/2): the 13 screens of
- * requirements §5 as placeholders (screen 2 is a modal owned by 1c, not a
- * path) plus the root's no-match component. T-0d-1 pins this exact set;
- * later slices swap placeholder components, never paths.
+ * requirements §5 — placeholders except `/` (HomePage) and `/chat/$sessionId`
+ * (ChatSessionPage), swapped in by 1c (screen 2 is a modal owned by 1c, not
+ * a path); 1e swapped `/history` (HistoryPage) — plus the root's no-match
+ * component. T-0d-1 pins this exact set; later slices swap placeholder
+ * components, never paths. 1c decision 15 retired the DEV-only `/dev/stream`
+ * demo route with the chat UI.
  */
 const rootRoute = createRootRoute({
   component: AppShell,
@@ -24,13 +30,13 @@ function placeholder(title: string, hint: string) {
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: placeholder('Home', 'Your learning hub — chat sessions arrive with Phase 1.'),
+  component: HomePage,
 });
 
 const chatRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/chat/$sessionId',
-  component: placeholder('Chat session', 'Chat arrives with Phase 1.'),
+  component: ChatSessionPage,
 });
 
 const voiceRoute = createRoute({
@@ -75,10 +81,12 @@ const bookRoute = createRoute({
   component: placeholder('Book viewer', 'Book capture arrives with Phase 2.'),
 });
 
+// Slice 1e: /history is live now (0d's path stays; the placeholder
+// component is swapped, never the path).
 const historyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/history',
-  component: placeholder('History', 'Session history arrives with Phase 1.'),
+  component: HistoryPage,
 });
 
 const progressRoute = createRoute({

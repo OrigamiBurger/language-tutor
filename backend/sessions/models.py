@@ -29,6 +29,12 @@ class Session(models.Model):
         TYPED = "typed", "Typed"
         VOICE = "voice", "Voice"
 
+    class Depth(models.TextChoices):
+        # 1c decision 6: labels per LESSON-1; 1d reads depth at 1b's seam.
+        INTRO = "intro", "Intro"
+        STANDARD = "standard", "Standard"
+        DEEP = "deep", "Deep"
+
     # decision 11: the full glossary set now; only `chat` is written in Phase 1.
     mode = models.CharField(max_length=8, choices=Mode, default=Mode.CHAT)
     # decision 8: auto-generation (1b/1e) writes title only while
@@ -41,6 +47,9 @@ class Session(models.Model):
     origin = models.CharField(max_length=5, choices=Origin, default=Origin.TYPED)
     # G-5/SET-3: per-session stance override, persisted here (behavior is 1d).
     learning_stance = models.BooleanField(default=True)
+    # 1c decision 6: depth persists here; a mid-session PATCH shapes the next
+    # turn's context only (1d reads it at 1b's build_model_messages seam).
+    depth = models.CharField(max_length=8, choices=Depth, default=Depth.STANDARD)
     pinned = models.BooleanField(default=False)
     # G-7: rolling condensation summary (written by 1f); ""/0 = never condensed.
     summary_text = models.TextField(default="")

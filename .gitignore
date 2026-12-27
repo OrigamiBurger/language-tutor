@@ -30,6 +30,13 @@ backend/scripts/spike-results/
 # Slice implementation runner outcome/verdict records (local scratch)
 scripts/implement-results/
 
+# Slice 1f E2E harness artifacts (local-only: fresh-run DB, pidfiles,
+# Playwright output)
+backend/e2e.sqlite3*
+frontend/e2e/run/
+frontend/test-results/
+frontend/playwright-report/
+
 # Local agent/tool config (Claude Code) + pnpm-generated skill symlinks
 .claude/
 frontend/.agents/

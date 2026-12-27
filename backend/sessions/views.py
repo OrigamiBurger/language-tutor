@@ -28,7 +28,7 @@ from llm.client import LLMClient
 from llm.errors import LLMError
 from llm.settings import resolve_model_settings
 
-from . import services
+from . import condensation, services, titles
 from .models import Message, Session
 
 logger = logging.getLogger("sessions.api")
@@ -40,6 +40,7 @@ TAG_MAX = 80  # 1a's Tag.name bound
 
 _MODES = frozenset(Session.Mode.values)
 _LANGUAGES = frozenset(Session.Language.values)
+_DEPTHS = frozenset(Session.Depth.values)  # 1c decision 6
 
 
 # -- request helpers -------------------------------------------------------------
@@ -166,6 +167,11 @@ async def _stream(session_id, context, settings, lock):
             return
         written = True
         yield _sse("done", {"finish": "complete"})
+        # 1e's title hook: post-terminal (scheduled after the terminal
+        # event is yielded; never awaited here — PERF-2). 1f's condensation
+        # check attaches at the same points (registry: condensation rule).
+        titles.schedule_title_generation(session_id)
+        condensation.schedule_condensation(session_id)
     except (asyncio.CancelledError, GeneratorExit):
         # Client abort (observed under uvicorn: CancelledError at the
         # yield): persist the collected partial, labeled (G-3). Awaiting
@@ -175,6 +181,10 @@ async def _stream(session_id, context, settings, lock):
                 await sync_to_async(services.write_assistant_row, thread_sensitive=True)(
                     session_id, "".join(collected), stopped=True
                 )
+                # The stop path retains a row too — the hook fires there
+                # as well (registry: done/stop write points).
+                titles.schedule_title_generation(session_id)
+                condensation.schedule_condensation(session_id)
             except Exception:
                 logger.error("Partial-row write failed during abort", exc_info=True)
         raise
@@ -205,9 +215,22 @@ async def _pre_stream(session_id):
 
 
 async def sessions_view(request):
-    """GET /api/sessions (list) / POST /api/sessions (create)."""
+    """GET /api/sessions (list; 1e's additive `q`/`mode`/`target_language`
+    params — validation 400 `validation` with details.field, empty/whitespace
+    `q` ignored, > 200 chars rejected) / POST /api/sessions (create)."""
     if request.method == "GET":
-        payload = await sync_to_async(services.list_sessions_worker, thread_sensitive=True)()
+        q = request.GET.get("q", "").strip()
+        if len(q) > 200:
+            return _invalid("q")
+        mode = request.GET.get("mode", "")
+        if mode and mode not in _MODES:
+            return _invalid("mode")
+        target_language = request.GET.get("target_language", "")
+        if target_language and target_language not in _LANGUAGES:
+            return _invalid("target_language")
+        payload = await sync_to_async(services.list_sessions_worker, thread_sensitive=True)(
+            q=q, mode=mode, target_language=target_language
+        )
         return JsonResponse(payload, safe=False)
     if request.method != "POST":
         return error_response("method_not_allowed", 405)
@@ -231,18 +254,64 @@ async def sessions_view(request):
     for name in tags:
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= TAG_MAX:
             return _invalid("tags")
+    depth = body.get("depth", "standard")  # 1c decision 6
+    if not isinstance(depth, str) or depth not in _DEPTHS:
+        return _invalid("depth")
     payload = await sync_to_async(services.create_session_worker, thread_sensitive=True)(
         mode=mode,
         target_language=target_language,
         learning_stance=learning_stance,
         tags=tags,
+        depth=depth,
     )
     return JsonResponse(payload, status=201)
 
 
 async def session_detail(request, session_id):
     """GET /api/sessions/{id}: session object + non-superseded messages in
-    seq order (decision 8)."""
+    seq order (decision 8). PATCH: 1c decision 6's `depth` plus 1e's
+    management fields (`title`/`pinned`/`tags`) on the same path — at least
+    one field required; allowed during a stream (management touches no
+    message rows); the response is the full session object."""
+    if request.method == "PATCH":
+        body = _json_body(request)
+        if body is None:
+            return _invalid("body")
+        fields: dict = {}
+        if "depth" in body:
+            depth = body["depth"]
+            if not isinstance(depth, str) or depth not in _DEPTHS:
+                return _invalid("depth")
+            fields["depth"] = depth
+        if "title" in body:
+            title = body["title"]
+            if not isinstance(title, str):
+                return _invalid("title")
+            title = title.strip()
+            if not 1 <= len(title) <= 200:
+                return _invalid("title")
+            fields["title"] = title
+        if "pinned" in body:
+            pinned = body["pinned"]
+            if not isinstance(pinned, bool):
+                return _invalid("pinned")
+            fields["pinned"] = pinned
+        if "tags" in body:
+            tags = body["tags"]
+            if not isinstance(tags, list) or len(tags) > MAX_TAGS:
+                return _invalid("tags")
+            for name in tags:
+                if not isinstance(name, str) or not 1 <= len(name.strip()) <= TAG_MAX:
+                    return _invalid("tags")
+            fields["tags"] = tags
+        if not fields:
+            return _invalid("body")  # at least one field required (1e decision 2)
+        payload = await sync_to_async(services.patch_session_worker, thread_sensitive=True)(
+            session_id, fields
+        )
+        if payload is None:
+            return error_response("not_found", 404)
+        return JsonResponse(payload)
     if request.method != "GET":
         return error_response("method_not_allowed", 405)
     payload = await sync_to_async(services.detail_worker, thread_sensitive=True)(session_id)

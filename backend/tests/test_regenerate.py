@@ -58,12 +58,13 @@ async def test_two_regenerations_versions_reachable(api_server, fake_llm):
 
         # Model context: each regenerate ran over the transcript without
         # the answer being replaced (superseded text never reaches the
-        # model — decision 7's seam).
+        # model — decision 7's seam). 1d prepends the system bundle at
+        # this seam; the transcript part after it is 1b's verbatim.
         bodies = chat_bodies(fake_llm)
         assert len(bodies) == 3
-        assert bodies[0] == [{"role": "user", "content": "hola"}]
-        assert bodies[1] == [{"role": "user", "content": "hola"}]
-        assert bodies[2] == [{"role": "user", "content": "hola"}]
+        for body in bodies:
+            assert body[0]["role"] == "system"
+            assert body[1:] == [{"role": "user", "content": "hola"}]
         for body in bodies[1:]:
             assert "uno" not in str(body)
             assert "dos" not in str(body)

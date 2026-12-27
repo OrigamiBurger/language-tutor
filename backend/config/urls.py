@@ -23,6 +23,8 @@ urlpatterns = [
     # Slice 0e: the settings `model` group + model-connection endpoints —
     # same precedence rule as 1b.
     path("api/", include("settings.urls")),
+    # Slice 0f's demo endpoint (POST /api/llm/stream) is retired by 1c —
+    # the chat UI consumes 1b's session endpoints instead.
     # App routes + the enveloped catch-all 404.
     path("api/", include("core.urls")),
 ]

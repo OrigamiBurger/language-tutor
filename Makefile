@@ -38,6 +38,14 @@ dev:
 # a top-level missing-.env error would break `make check` on a fresh clone.
 # Sourcing + migrate + uvicorn share one shell (make runs each recipe line
 # separately), so BACKEND_PORT survives from the sourced .env.
+# Slice 1f: additive E2E target (decision 7) — deliberately NOT in `check`
+# (fast/hermetic preserved; the harness installs a browser, binds fixed
+# ports, and kills processes). globalSetup owns the lifecycle.
+.PHONY: e2e
+e2e:
+	pnpm --dir frontend exec playwright install chromium
+	pnpm --dir frontend test:e2e
+
 dev-backend:
 	@test -f .env || { echo ".env missing — run \`make setup\` first" >&2; exit 1; }
 	set -a; . ./.env; set +a; \

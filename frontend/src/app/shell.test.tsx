@@ -14,10 +14,12 @@ import { AppearanceProvider } from '../appearance/AppearanceProvider';
 import { renderApp } from '../test-utils';
 import { AppShell } from './AppShell';
 
-/** [rendered URL, expected EmptyState title] for all 13 routed screens. */
+/** [rendered URL, expected EmptyState title] for the routed screens that
+ *  still render placeholders. 1c swapped `/` (HomePage) and
+ *  `/chat/$sessionId` (ChatSessionPage) to live screens; 0e swapped
+ *  `/settings` before it; 1e swapped `/history` (HistoryPage) — live
+ *  screens own their own guidance now. */
 const GUIDANCE_PATHS: ReadonlyArray<readonly [string, string]> = [
-  ['/', 'Home'],
-  ['/chat/session-1', 'Chat session'],
   ['/voice/session-1', 'Voice session'],
   ['/quiz/quiz-1', 'Quiz session'],
   ['/decks', 'Decks'],
@@ -25,7 +27,6 @@ const GUIDANCE_PATHS: ReadonlyArray<readonly [string, string]> = [
   ['/lessons/lesson-1', 'Lesson'],
   ['/books', 'Textbook library'],
   ['/books/book-1', 'Book viewer'],
-  ['/history', 'History'],
   ['/progress', 'Progress'],
   ['/profile', 'Profile & memory'],
   // '/settings' left out: slice 0e replaced its placeholder with the live
@@ -103,10 +104,14 @@ describe('app shell', () => {
     // (decision 4); snapshot it so the pin only judges navigation.
     const afterMount = fetchSpy.mock.calls.length;
     const user = userEvent.setup();
-    for (const label of ['Textbook', 'History', 'Progress', 'Profile & Memory', 'Home']) {
+    for (const label of ['Textbook', 'Progress', 'Profile & Memory']) {
       await user.click(screen.getByRole('link', { name: label }));
     }
-    await router.navigate({ to: '/chat/$sessionId', params: { sessionId: 's-1' } });
+    // '/chat/$sessionId' is a live screen now (1c decision 1 — the chat page
+    // fetches its own detail, like /settings above); the inert-navigation
+    // pin judges placeholder screens only (0e's T-0d-1 precedent). 1e made
+    // /history (HistoryPage) and Home (the Recent sessions card) live too —
+    // they fetch their own list data, asserted below like /settings.
     await router.navigate({ to: '/voice/$sessionId', params: { sessionId: 's-1' } });
     await router.navigate({ to: '/quiz/$quizId', params: { quizId: 'q-1' } });
     await router.navigate({ to: '/decks/$deckId', params: { deckId: 'd-1' } });
@@ -114,6 +119,13 @@ describe('app shell', () => {
     await router.navigate({ to: '/books/$bookId', params: { bookId: 'b-1' } });
     // Inert screens: navigation added zero fetches (the pin's intent).
     expect(fetchSpy.mock.calls.length).toBe(afterMount);
+    // Live screens (1e): navigating to History or Home fetches the screen's
+    // own list data, not navigation overhead.
+    await user.click(screen.getByRole('link', { name: 'History' }));
+    await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(afterMount));
+    const afterHistory = fetchSpy.mock.calls.length;
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(afterHistory));
     // /settings is a live screen now (0e decision 9 / T-0e-11) — navigating
     // there fetches the screen's own data, not navigation overhead.
     await user.click(screen.getByRole('link', { name: 'Settings' }));

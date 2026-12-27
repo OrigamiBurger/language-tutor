@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     # Slice 1a: domain apps (0b decision 12 — created by their owning slices).
     "sessions",
     "learners",
+    # Slice 1d: the prompts app (0b decision 12 — created by its owning
+    # slice; no models, no migrations — 0c's llm precedent).
+    "prompts",
     # Slice 0e: the settings app (0b decision 12 — created by its owning
     # slice). App label `settings` is distinct from `config.settings` (the
     # Django settings module) — different paths, no import collision.
