@@ -17,20 +17,22 @@ import { AppShell } from './AppShell';
 /** [rendered URL, expected EmptyState title] for the routed screens that
  *  still render placeholders. 1c swapped `/` (HomePage) and
  *  `/chat/$sessionId` (ChatSessionPage) to live screens; 0e swapped
- *  `/settings` before it; 1e swapped `/history` (HistoryPage) — live
- *  screens own their own guidance now. */
+ *  `/settings` before it; 1e swapped `/history` (HistoryPage); 2b swapped
+ *  `/books` (BookLibraryPage) — live screens own their own guidance now.
+ *  `/books/$bookId` stays a placeholder until 2c/2d. */
 const GUIDANCE_PATHS: ReadonlyArray<readonly [string, string]> = [
   ['/voice/session-1', 'Voice session'],
   ['/quiz/quiz-1', 'Quiz session'],
   ['/decks', 'Decks'],
   ['/decks/deck-1', 'Deck review'],
   ['/lessons/lesson-1', 'Lesson'],
-  ['/books', 'Textbook library'],
   ['/books/book-1', 'Book viewer'],
   ['/progress', 'Progress'],
   ['/profile', 'Profile & memory'],
   // '/settings' left out: slice 0e replaced its placeholder with the live
   // SettingsPage skeleton (T-0e-11 owns that screen; the path is unchanged).
+  // '/books' left out: slice 2b replaced its placeholder with the live
+  // BookLibraryPage (T-2b-10 owns that screen; the path is unchanged).
 ];
 
 describe('app shell', () => {
@@ -104,14 +106,15 @@ describe('app shell', () => {
     // (decision 4); snapshot it so the pin only judges navigation.
     const afterMount = fetchSpy.mock.calls.length;
     const user = userEvent.setup();
-    for (const label of ['Textbook', 'Progress', 'Profile & Memory']) {
+    for (const label of ['Progress', 'Profile & Memory']) {
       await user.click(screen.getByRole('link', { name: label }));
     }
     // '/chat/$sessionId' is a live screen now (1c decision 1 — the chat page
     // fetches its own detail, like /settings above); the inert-navigation
     // pin judges placeholder screens only (0e's T-0d-1 precedent). 1e made
     // /history (HistoryPage) and Home (the Recent sessions card) live too —
-    // they fetch their own list data, asserted below like /settings.
+    // they fetch their own list data, asserted below like /settings. 2b made
+    // /books (BookLibraryPage) live — asserted below the same way.
     await router.navigate({ to: '/voice/$sessionId', params: { sessionId: 's-1' } });
     await router.navigate({ to: '/quiz/$quizId', params: { quizId: 'q-1' } });
     await router.navigate({ to: '/decks/$deckId', params: { deckId: 'd-1' } });
@@ -130,6 +133,11 @@ describe('app shell', () => {
     // there fetches the screen's own data, not navigation overhead.
     await user.click(screen.getByRole('link', { name: 'Settings' }));
     await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(afterMount));
+    // /books is a live screen now (2b — BookLibraryPage fetches its own
+    // list + series data); navigating there is not inert either.
+    const afterSettings = fetchSpy.mock.calls.length;
+    await user.click(screen.getByRole('link', { name: 'Textbook' }));
+    await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(afterSettings));
     vi.unstubAllGlobals();
   });
 });

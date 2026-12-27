@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import json
 import socket
+import sqlite3
 
 import pytest
 import uvicorn
@@ -241,3 +242,52 @@ async def api_server():
     finally:
         server.should_exit = True
         await task
+
+
+@pytest.fixture(scope="session")
+def memory_db_keepalive(django_db_setup):
+    """Hold pytest-django's shared-cache in-memory test DB open all session.
+
+    The SQLite test DB (`file:memorydb_default?mode=memory&cache=shared`) is
+    destroyed when its last connection closes, and pytest-django's
+    session-scoped `django_db_setup` never recreates it. `file_db` closes
+    Django's connection (to repoint it at the tmp file DB); the restart
+    tests close it again to simulate restarts. Without a keepalive those
+    closes destroy the session test DB for every later test — observed as
+    T-1a-10 failing with "no such table" in the first combined run (it runs
+    last; the in-memory DB was already gone). Lifted from
+    test_session_models.py into conftest by 2b (shared with T-2b-9).
+    """
+    from django.conf import settings
+
+    name = settings.DATABASES["default"]["NAME"]
+    keep = sqlite3.connect(name, uri=True) if name.startswith("file:") else None
+    yield keep
+    if keep is not None:
+        keep.close()
+
+
+@pytest.fixture
+def file_db(settings, tmp_path, memory_db_keepalive):
+    """A file-backed temp DB for restart-persistence tests (slice doc, Tests).
+
+    The settings fixture tracks attribute assignment, not item mutation, so
+    NAME is restored by hand on teardown. `transaction=True` on the tests
+    keeps Django in autocommit — no implicit atomic wrapper to interfere
+    with close/reopen (T-1a-2 needs per-row commits visible to a second
+    connection). Lifted from test_session_models.py into conftest by 2b.
+    """
+    from django.core.management import call_command
+    from django.db import connection
+
+    db = settings.DATABASES["default"]
+    old_name = db["NAME"]
+    db_path = tmp_path / "tutor-restart.sqlite3"
+    db["NAME"] = str(db_path)
+    connection.close()
+    call_command("migrate", verbosity=0, interactive=False)
+    try:
+        yield db_path
+    finally:
+        connection.close()
+        db["NAME"] = old_name

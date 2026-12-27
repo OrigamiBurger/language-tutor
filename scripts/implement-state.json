@@ -61,6 +61,18 @@
     "status": "done",
     "timestamp": "2026-12-27T12:34:41+00:00"
   },
+  "2a": {
+    "attempts": 1,
+    "reason": "The slice's code artifacts (vision-spike harness + T-2a-1..6) were already built and committed; re-verified this session: named tests 14 passed, full backend suite 109 passed, make check green (backend 109 + frontend 61), real-CLI dry-run aborts correctly on unconfigured settings. V-2a-1 (the manual real-model run that produces the recorded go/no-go and the slice's exit check) cannot run: no corpus, no configured model connection, no model server. Status stays building; no contract change.\nBlockers: Corpus absent: backend/scripts/spike-corpus/ does not exist; the corpus is the learner's personal textbook crops + ground truths (\u00a712 'once the book arrives'; A4) and cannot be fabricated by the agent.; Model connection unconfigured: AppSettings model group is {} (0e panel \u2014 human step).; Model server not running: curl http://127.0.0.1:11434/v1/models exits 7; ollama binary not on PATH.",
+    "status": "blocked",
+    "timestamp": "2026-12-27T17:09:06+00:00"
+  },
+  "2b": {
+    "attempts": 1,
+    "reason": "The slice's feature is present, wired, and tested: the new books app (Series/Book per the data-model section, 0001 migration matching the models, in INSTALLED_APPS), all 8 REST endpoints routed under /api/ with the built envelope/details.field conventions, and the live /books screen (BookLibraryPage with grouped cards, one-click series chips, search, add/edit/delete dialogs, G-15 states) replacing 0d's placeholder at the unchanged path. All 12 named tests exist with substantive assertions (ordering, query budgets, atomic rollback, delete isolation, focus/Escape, body shapes, restart persistence); targeted re-run confirmed backend 9 passed + frontend 6 passed, and the runner's make check was green (backend 118, frontend 64). No stubs, unregistered routes, or boundary violations found; the only placeholders are decision 7's mandated page_count/last_used_at keys.",
+    "status": "done",
+    "timestamp": "2026-12-27T18:33:50+00:00"
+  },
   "6a": {
     "status": "done",
     "timestamp": "2026-12-18T14:57:42+00:00"

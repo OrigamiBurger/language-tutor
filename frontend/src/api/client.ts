@@ -131,6 +131,11 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
   if (response.ok) {
     if (!parsed) {
+      // 204 No Content carries no body — success with a null result (2b's
+      // DELETE is the first 204 emitter; 0d's rule otherwise).
+      if (response.status === 204) {
+        return null as T;
+      }
       throw new ApiError('unexpected_response', UNEXPECTED_RESPONSE_MESSAGE, response.status, {});
     }
     return body as T;

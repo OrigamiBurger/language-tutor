@@ -47,6 +47,9 @@ INSTALLED_APPS = [
     # slice). App label `settings` is distinct from `config.settings` (the
     # Django settings module) — different paths, no import collision.
     "settings",
+    # Slice 2b: the books app (0b decision 12 — created by its owning slice;
+    # owns Series/Book, the §8 library entities).
+    "books",
     "rest_framework",
     "corsheaders",
     "drf_spectacular",

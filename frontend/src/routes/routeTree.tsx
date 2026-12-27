@@ -2,6 +2,7 @@ import { createRootRoute, createRoute } from '@tanstack/react-router';
 import { AppShell } from '../app/AppShell';
 import { NotFound } from '../app/NotFound';
 import { PlaceholderScreen } from '../app/PlaceholderScreen';
+import { BookLibraryPage } from '../books/BookLibraryPage';
 import { ChatSessionPage } from '../chat/ChatSessionPage';
 import { HistoryPage } from '../history/HistoryPage';
 import { HomePage } from '../home/HomePage';
@@ -69,10 +70,12 @@ const lessonRoute = createRoute({
   component: placeholder('Lesson', 'Lessons arrive with Phase 5.'),
 });
 
+// Slice 2b: /books is live now (0d's path stays; the placeholder
+// component is swapped, never the path — BookLibraryPage).
 const booksRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/books',
-  component: placeholder('Textbook library', 'Book import arrives with Phase 2.'),
+  component: BookLibraryPage,
 });
 
 const bookRoute = createRoute({
