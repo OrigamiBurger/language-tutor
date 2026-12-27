@@ -14,8 +14,13 @@ from pathlib import Path
 # backend/config/settings/base.py, so backend/ is parents[2].
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-# Phase 6 packaging (6a) sets the real version; constant "0.0.0" until then.
-APP_VERSION = "0.0.0"
+# APP_VERSION single source (6a decision 10): the repo-root VERSION file
+# (copied to /app/VERSION in the image); fallback "0.0.0" only for a
+# checkout without it. /api/health and the image tag read this.
+_version_file = BASE_DIR.parent / "VERSION"
+APP_VERSION = (
+    _version_file.read_text(encoding="utf-8").strip() if _version_file.is_file() else "0.0.0"
+)
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-not-a-real-secret")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
@@ -26,9 +31,19 @@ ALLOWED_HOSTS = [
 ]
 
 # Minimal set (decision 4): no auth, no admin (the plan's confirmed decision).
+# staticfiles added by 6a decision 3 (additive — static serving in prod).
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
+    "django.contrib.staticfiles",
     "core",
+    "llm",
+    # Slice 1a: domain apps (0b decision 12 — created by their owning slices).
+    "sessions",
+    "learners",
+    # Slice 0e: the settings app (0b decision 12 — created by its owning
+    # slice). App label `settings` is distinct from `config.settings` (the
+    # Django settings module) — different paths, no import collision.
+    "settings",
     "rest_framework",
     "corsheaders",
     "drf_spectacular",
@@ -60,6 +75,14 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # production static/media serving is Phase 6 (6a).
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / os.environ.get("MEDIA_ROOT", "media")
+
+# Static (6a decision 3): collectstatic at image build under base settings;
+# the SPA's built assets live in frontend/dist (0a's build target contract —
+# the dir only exists after a build, so dev/pytest never need it). Prod
+# serving patterns are composed in prod.py + config/urls.py.
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR.parent / "frontend" / "dist"]
 
 # CORS (decision 10): the dev Vite origin by default.
 CORS_ALLOWED_ORIGINS = [

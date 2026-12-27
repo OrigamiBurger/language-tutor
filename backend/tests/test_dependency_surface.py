@@ -7,6 +7,13 @@ name-based: pnpm-lock.yaml also records *declared* peer ranges of third-party
 packages (e.g. vitest's optional `@opentelemetry/api` peer, which is not
 installed), and a raw whole-file substring scan would false-positive on the
 mandated vitest stack.
+
+Second refinement (baseline repair, 2026-12-20): matching is boundary-aware —
+a deny-list entry matches only at a token boundary (start of the name or after
+a non-alphanumeric character). A raw substring scan false-positived on the
+legitimate `es-set-tostringtag` ("gtag" spanning the "…string-tag" boundary).
+Guard strength is unchanged: every real telemetry/analytics package still
+matches by name (`gtag`, `@sentry/*`, `posthog-js`, `*analytics*`, …).
 """
 
 import json
@@ -65,6 +72,19 @@ def pnpm_lock_names(path: Path) -> list[str]:
     return [match.group(1).lower() for match in PNPM_PACKAGE_NAME.finditer(text)]
 
 
+def _matches_deny(name: str, pattern: str) -> bool:
+    """Boundary-aware deny-list match (see module docstring, refinement 2).
+
+    The entry must appear at a token boundary — start of the name, or after a
+    non-alphanumeric separator (`-`, `/`, `@`, `.`, `_`) — so a substring that
+    spans a boundary inside an unrelated package name (e.g. "gtag" inside
+    "es-set-tostringtag") does not false-positive, while real
+    telemetry/analytics packages still match by name. `_` is treated as a
+    boundary (unlike `\\b`, which counts `_` as a word character).
+    """
+    return re.search(rf"(?<![a-z0-9]){re.escape(pattern)}", name) is not None
+
+
 SCANNERS = {
     "backend/pyproject.toml": ("backend/pyproject.toml", pyproject_names),
     "frontend/package.json": ("frontend/package.json", package_json_names),
@@ -81,4 +101,6 @@ def test_no_analytics_or_telemetry_packages() -> None:
         assert names, f"{label}: scanner extracted no package names — scanner is broken"
         for name in names:
             for pattern in DENY_PATTERNS:
-                assert pattern not in name, f"{label}: {name!r} matches deny-list {pattern!r}"
+                assert not _matches_deny(name, pattern), (
+                    f"{label}: {name!r} matches deny-list {pattern!r}"
+                )

@@ -1,0 +1,46 @@
+{
+  "0a": {
+    "status": "done",
+    "timestamp": "2026-12-18T04:37:18+00:00"
+  },
+  "0b": {
+    "status": "done",
+    "timestamp": "2026-12-18T05:27:34+00:00"
+  },
+  "0c": {
+    "status": "done",
+    "timestamp": "2026-12-18T06:04:55+00:00"
+  },
+  "0d": {
+    "attempts": 1,
+    "reason": "Independently re-verified 2026-12-27 (project-operator truth pass): route tree = 13-path table + no-match exactly; ApiError union = 0b's 7 CLOSED_CODES + 0c's 4 model codes verbatim; shell/appearance/query wiring real (main.tsx, AppShell.tsx, queryClient.ts); all 11 named tests + T-0a-3 smoke present, behavior-asserting, none skipped; vitest 33/34 green, eslint (jsx-a11y) exit 0. The single red (T-0d-8), all 5 tsc errors, and all 6 prettier reds trace to 0e's in-flight settings artifacts (0e: building/orchestrator failed, session killed exit 143), not 0d; 0d was 29/29 green at its 2026-12-25 re-verification and its own files are unchanged. Verdict: scripts/implement-results/0d-verify.json (pass).",
+    "status": "done",
+    "timestamp": "2026-12-27T01:57:10+00:00"
+  },
+  "0e": {
+    "attempts": 2,
+    "reason": "Every 0e acceptance item is present and wired: the settings app (backend/settings/, in INSTALLED_APPS, no migrations) serves GET/PATCH /api/settings/model and the status/fetch/test endpoints with the exact contract shapes and closed code set; /settings renders the live ModelConnectionPanel; ModelStatusChip is mounted in AppShell with 30 s polling and /settings navigation; key secrecy (never returned, caplog-clean at DEBUG) and the remote-endpoint warning are implemented and asserted. All 11 named tests exist and assert behavior (not existence) over the real app and the fake-server fixture; no skips, TODOs, or placeholders in 0e artifacts.",
+    "status": "done",
+    "timestamp": "2026-12-27T04:42:51+00:00"
+  },
+  "1a": {
+    "status": "done",
+    "timestamp": "2026-12-18T07:39:39+00:00"
+  },
+  "1b": {
+    "status": "done",
+    "timestamp": "2026-12-18T08:34:22+00:00"
+  },
+  "6a": {
+    "status": "done",
+    "timestamp": "2026-12-18T14:57:42+00:00"
+  },
+  "6b": {
+    "status": "done",
+    "timestamp": "2026-12-18T15:22:11+00:00"
+  },
+  "6c": {
+    "status": "done",
+    "timestamp": "2026-12-18T15:46:22+00:00"
+  }
+}

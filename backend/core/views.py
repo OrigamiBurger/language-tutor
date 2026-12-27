@@ -1,10 +1,12 @@
 """0b's HTTP surface: the health probe and the enveloped catch-all 404."""
 
 import os
+from pathlib import Path
 
 from django.conf import settings
 from django.db import DEFAULT_DB_ALIAS, connections
 from django.db.utils import OperationalError
+from django.http import FileResponse, HttpResponseNotAllowed
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -54,3 +56,20 @@ def _media_ok():
 def catch_all_404(request, *args, **kwargs):
     """Every unmatched /api/* path (decision 3): enveloped 404, any verb."""
     return error_response("not_found", 404)
+
+
+def spa_index(request):
+    """SPA catch-all (6a decision 2): the built index.html, GET/HEAD only.
+
+    Mounted last in config/urls.py, after the /api/ tree — unknown /api/*
+    stays the enveloped 404. Served no-store: hashed asset filenames carry
+    the caching (decision 3). A missing index.html surfaces as the plain 500
+    in the failure-modes table — collectstatic at image build is gated by
+    V-6a-1, so that fails at verification, not silently.
+    """
+    if request.method not in ("GET", "HEAD"):
+        return HttpResponseNotAllowed(["GET", "HEAD"])
+    index = Path(settings.STATIC_ROOT) / "index.html"
+    response = FileResponse(index.open("rb"), content_type="text/html")
+    response["Cache-Control"] = "no-store"
+    return response

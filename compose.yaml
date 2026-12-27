@@ -1,0 +1,42 @@
+# Tutor — packaged local operation (slice 6b): one service running 6a's image.
+# Every field is pinned by a recorded decision (T-6b-1 statically pins the
+# contract; changes require a design doc, not an edit here).
+name: tutor
+
+services:
+  app:
+    # Decision 7: TUTOR_TAG is a compose interpolation variable (repo-root
+    # .env) only — it never enters the container's environment; the default
+    # keeps bare `docker compose up` working. 6c may export tutor:<VERSION>.
+    image: "tutor:${TUTOR_TAG:-local}"
+    build:
+      context: .
+    # Decision 4: dedicated secret-only env file (gitignored, build-context
+    # excluded). The repo-root .env is never reused — it carries the dev
+    # settings module and would override the image's prod default. A missing
+    # docker/tutor.env is a loud compose error at `up`.
+    env_file: docker/tutor.env
+    # Decision 8 / COMPAT-2: the one published surface, loopback-only — the
+    # image's 0.0.0.0 uvicorn bind stays inside the container's netns.
+    ports:
+      - "127.0.0.1:8000:8000"
+    # Decision 1: one host-model strategy on every OS — bridge + the
+    # host-gateway alias (Linux needs Docker >= 20.10; Desktop builds the
+    # name in). Prerequisite: host Ollama must bind beyond loopback
+    # (OLLAMA_HOST=0.0.0.0:11434); packaged model URL
+    # http://host.docker.internal:11434/v1 (decision 2).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Decision 3: one named volume carries SQLite + media together (6a's
+    # /data paths); named over bind — seeded from the image's /data
+    # ownership, so uid 10001 writes with no host-side steps.
+    volumes:
+      - tutor-data:/data
+    # Decision 8: the restart policy 6a's failure table presumes, while
+    # respecting an explicit `docker compose stop`. The image's HEALTHCHECK
+    # (6a decision 11) is inherited verbatim — no compose-side override, so
+    # there is exactly one healthcheck definition.
+    restart: unless-stopped
+
+volumes:
+  tutor-data:

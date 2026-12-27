@@ -1,0 +1,133 @@
+/**
+ * 0d's typed API client over 0b's error envelope (slice doc decisions 5/6).
+ *
+ * - URL = API_BASE + path; callers pass 0b-prefixed paths (e.g. `/api/health`).
+ * - Dev is absolute per 0b's CORS loop; prod is same-origin (Phase 6 serves
+ *   the build from Django). No new env name is introduced (0a §5.3 stays
+ *   closed) — the base is derived in code.
+ * - The code union is 0b's closed set ∪ 0c's model codes ∪ the two
+ *   client-only codes. Unknown/unparseable server codes degrade to
+ *   `unexpected_response` (envelope message kept when parseable).
+ * - No `Authorization` header is ever sent (0b decision 8 — the API key is
+ *   server-side only). Logging carries code/path/status only, never bodies.
+ */
+
+export const API_BASE = import.meta.env.DEV ? 'http://127.0.0.1:8000' : '';
+
+export type ServerErrorCode =
+  | 'validation'
+  | 'not_found'
+  | 'method_not_allowed'
+  | 'conflict'
+  | 'db_unavailable'
+  | 'storage_full'
+  | 'internal'
+  | 'model_unreachable'
+  | 'model_timeout'
+  | 'model_error'
+  | 'model_not_configured';
+
+export type ApiErrorCode = ServerErrorCode | 'network_error' | 'unexpected_response';
+
+const SERVER_ERROR_CODES: ReadonlySet<string> = new Set<ServerErrorCode>([
+  'validation',
+  'not_found',
+  'method_not_allowed',
+  'conflict',
+  'db_unavailable',
+  'storage_full',
+  'internal',
+  'model_unreachable',
+  'model_timeout',
+  'model_error',
+  'model_not_configured',
+]);
+
+const NETWORK_ERROR_MESSAGE = "Can't reach the Tutor server. Is it running? (`make dev-backend`)";
+const UNEXPECTED_RESPONSE_MESSAGE = 'The server returned an unexpected response.';
+const ENVELOPE_FALLBACK_MESSAGE = 'Request failed.';
+
+/**
+ * erasableSyntaxOnly forbids parameter properties, so the readonly fields
+ * are declared and assigned explicitly (the slice doc's sketch is illustrative).
+ */
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+  readonly status: number | null;
+  readonly details: Record<string, unknown>;
+
+  constructor(
+    code: ApiErrorCode,
+    message: string,
+    status: number | null,
+    details: Record<string, unknown>,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+interface Envelope {
+  code: string;
+  message: string;
+  details: Record<string, unknown>;
+}
+
+function extractEnvelope(body: unknown): Envelope | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const error = (body as { error?: unknown }).error;
+  if (typeof error !== 'object' || error === null) return null;
+  const { code, message, details } = error as {
+    code?: unknown;
+    message?: unknown;
+    details?: unknown;
+  };
+  if (typeof code !== 'string') return null;
+  return {
+    code,
+    message: typeof message === 'string' ? message : ENVELOPE_FALLBACK_MESSAGE,
+    details:
+      typeof details === 'object' && details !== null ? (details as Record<string, unknown>) : {},
+  };
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+
+  let response: Response;
+  try {
+    response = await fetch(API_BASE + path, { ...init, headers });
+  } catch {
+    throw new ApiError('network_error', NETWORK_ERROR_MESSAGE, null, {});
+  }
+
+  let body: unknown = null;
+  let parsed = false;
+  try {
+    body = await response.json();
+    parsed = true;
+  } catch {
+    parsed = false;
+  }
+
+  if (response.ok) {
+    if (!parsed) {
+      throw new ApiError('unexpected_response', UNEXPECTED_RESPONSE_MESSAGE, response.status, {});
+    }
+    return body as T;
+  }
+
+  const envelope = extractEnvelope(body);
+  if (envelope !== null) {
+    const code: ApiErrorCode = SERVER_ERROR_CODES.has(envelope.code)
+      ? (envelope.code as ServerErrorCode)
+      : 'unexpected_response';
+    throw new ApiError(code, envelope.message, response.status, envelope.details);
+  }
+
+  throw new ApiError('unexpected_response', UNEXPECTED_RESPONSE_MESSAGE, response.status, {});
+}

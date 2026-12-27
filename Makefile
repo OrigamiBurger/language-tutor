@@ -52,3 +52,24 @@ doctor:
 
 clean:
 	rm -rf backend/.pytest_cache backend/.ruff_cache frontend/dist frontend/node_modules/.vite
+
+# Slice 6c: one-command packaged run (decision 1's recipe verbatim — the `$$`
+# escaping and the VERSION guard are load-bearing; T-6c-1 pins the shape).
+.PHONY: run
+run:
+	@test -f VERSION || { echo "VERSION file missing — the tutor:<VERSION> image tag needs it (6a decision 10)." >&2; exit 1; }
+	@if [ ! -f docker/tutor.env ]; then \
+	  if ! command -v openssl >/dev/null 2>&1 && [ ! -r /dev/urandom ]; then \
+	    echo "No secret generator available (openssl or /dev/urandom). Copy docker/tutor.env.example to docker/tutor.env and set DJANGO_SECRET_KEY to a random 64-hex value manually." >&2; exit 1; \
+	  fi; \
+	  cp docker/tutor.env.example docker/tutor.env; \
+	  secret=$$(command -v openssl >/dev/null 2>&1 && openssl rand -hex 32 || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'); \
+	  if [ -z "$$secret" ]; then \
+	    rm -f docker/tutor.env; \
+	    echo "Secret generation failed. Copy docker/tutor.env.example to docker/tutor.env and set DJANGO_SECRET_KEY to a random 64-hex value manually." >&2; exit 1; \
+	  fi; \
+	  sed -i.bak "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$$secret|" docker/tutor.env && rm -f docker/tutor.env.bak; \
+	  echo "Created docker/tutor.env with a generated secret."; \
+	fi
+	TUTOR_TAG=$$(cat VERSION) docker compose up -d --build --wait
+	@echo "Tutor is up at http://localhost:8000 — next: Settings → Model connection → enter http://host.docker.internal:11434/v1"

@@ -1,0 +1,188 @@
+{
+  "name": "Tutor",
+  "requirements": "docs/product/requirements.md",
+  "template": "docs/design/prompts/slice-design.md",
+  "phases_dir": "docs/design/phases",
+  "slices_dir": "docs/design/slices",
+  "contracts_file": "docs/design/contracts.md",
+  "state_file": "scripts/design-state.json",
+  "design_mode": "brief",
+  "slices": [
+    {
+      "id": "0a",
+      "path": "phase-0/0a-repo-toolchain.md"
+    },
+    {
+      "id": "0b",
+      "path": "phase-0/0b-django-core.md"
+    },
+    {
+      "id": "0c",
+      "path": "phase-0/0c-llm-client.md"
+    },
+    {
+      "id": "0d",
+      "path": "phase-0/0d-react-shell.md"
+    },
+    {
+      "id": "0e",
+      "path": "phase-0/0e-model-connection.md"
+    },
+    {
+      "id": "0f",
+      "path": "phase-0/0f-sse-slice.md"
+    },
+    {
+      "id": "1a",
+      "path": "phase-1/1a-data-model.md"
+    },
+    {
+      "id": "1b",
+      "path": "phase-1/1b-chat-api.md"
+    },
+    {
+      "id": "1c",
+      "path": "phase-1/1c-chat-ui.md"
+    },
+    {
+      "id": "1d",
+      "path": "phase-1/1d-stance-prompts.md"
+    },
+    {
+      "id": "1e",
+      "path": "phase-1/1e-history-resume.md"
+    },
+    {
+      "id": "1f",
+      "path": "phase-1/1f-condensation-e2e.md"
+    },
+    {
+      "id": "2a",
+      "path": "phase-2/2a-extraction-spike.md"
+    },
+    {
+      "id": "2b",
+      "path": "phase-2/2b-book-library.md"
+    },
+    {
+      "id": "2c",
+      "path": "phase-2/2c-page-import.md"
+    },
+    {
+      "id": "2d",
+      "path": "phase-2/2d-extraction-api.md"
+    },
+    {
+      "id": "2e",
+      "path": "phase-2/2e-confirmation-exercises.md"
+    },
+    {
+      "id": "2f",
+      "path": "phase-2/2f-handoff.md"
+    },
+    {
+      "id": "3a",
+      "path": "phase-3/3a-socratic.md"
+    },
+    {
+      "id": "3b",
+      "path": "phase-3/3b-quiz-generation.md"
+    },
+    {
+      "id": "3c",
+      "path": "phase-3/3c-quiz-ui.md"
+    },
+    {
+      "id": "3d",
+      "path": "phase-3/3d-flashcards.md"
+    },
+    {
+      "id": "3e",
+      "path": "phase-3/3e-srs.md"
+    },
+    {
+      "id": "3f",
+      "path": "phase-3/3f-progress-v1.md"
+    },
+    {
+      "id": "3g",
+      "path": "phase-3/3g-regression.md"
+    },
+    {
+      "id": "4a",
+      "path": "phase-4/4a-stt-feasibility.md"
+    },
+    {
+      "id": "4b",
+      "path": "phase-4/4b-voice-infra.md"
+    },
+    {
+      "id": "4c",
+      "path": "phase-4/4c-tts-playback.md"
+    },
+    {
+      "id": "4d",
+      "path": "phase-4/4d-handsfree.md"
+    },
+    {
+      "id": "4e",
+      "path": "phase-4/4e-roleplay.md"
+    },
+    {
+      "id": "4f",
+      "path": "phase-4/4f-pronunciation.md"
+    },
+    {
+      "id": "5a",
+      "path": "phase-5/5a-lessons.md"
+    },
+    {
+      "id": "5b",
+      "path": "phase-5/5b-profile-memory.md"
+    },
+    {
+      "id": "5c",
+      "path": "phase-5/5c-progress-dashboard.md"
+    },
+    {
+      "id": "5d",
+      "path": "phase-5/5d-settings.md"
+    },
+    {
+      "id": "5e",
+      "path": "phase-5/5e-export-delete.md"
+    },
+    {
+      "id": "5f",
+      "path": "phase-5/5f-onboarding-empty.md"
+    },
+    {
+      "id": "6a",
+      "path": "phase-6/6a-docker-image.md"
+    },
+    {
+      "id": "6b",
+      "path": "phase-6/6b-compose-networking.md"
+    },
+    {
+      "id": "6c",
+      "path": "phase-6/6c-one-command.md"
+    },
+    {
+      "id": "7a",
+      "path": "phase-7/7a-performance.md"
+    },
+    {
+      "id": "7b",
+      "path": "phase-7/7b-accessibility.md"
+    },
+    {
+      "id": "7c",
+      "path": "phase-7/7c-failure-paths.md"
+    },
+    {
+      "id": "7d",
+      "path": "phase-7/7d-release-gates.md"
+    }
+  ]
+}

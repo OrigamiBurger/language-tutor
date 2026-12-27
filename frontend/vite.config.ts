@@ -5,7 +5,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   test: {
-    // 0a runs environment: node; jsdom + Testing Library arrive with 0d (slice doc §5.4).
-    environment: 'node',
+    // 0d completes 0a's deferral: jsdom + Testing Library for all frontend tests.
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
   },
 });

@@ -1,0 +1,20 @@
+# Slice 6a decision 9 hygiene: no dev secret, learner data, or build artifact
+# can enter a layer; the build context stays minimal.
+.git
+.opencode
+.env*
+# 6b decision 5: the root-anchored .env* above does NOT match this path —
+# the compose secret file is excluded explicitly (T-6b-2 pins the entry).
+docker/tutor.env
+**/node_modules
+**/*.sqlite3
+backend/media
+backend/logs
+backend/.venv
+backend/tests
+backend/.pytest_cache
+backend/.ruff_cache
+**/__pycache__
+frontend/dist
+docs
+scripts

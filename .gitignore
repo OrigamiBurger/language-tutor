@@ -14,6 +14,29 @@ backend/.venv/
 # Local environment (the committed example is .env.example; real .env never)
 .env
 
+# Compose env file with the real runtime secret (slice 6b decision 5); the
+# committed template docker/tutor.env.example stays committable.
+docker/tutor.env
+
 # Local runtime artifacts created by 0b (SQLite DB + WAL sidecars, media dir)
 backend/db.sqlite3*
 backend/media/
+
+# Slice 2a spike corpus + raw results — learner's personal textbook content,
+# local-only, never committed (2a Security: BOOK-11/PRIV-1/DATA-1; A4)
+backend/scripts/spike-corpus/
+backend/scripts/spike-results/
+
+# Slice implementation runner outcome/verdict records (local scratch)
+scripts/implement-results/
+
+# Local agent/tool config (Claude Code) + pnpm-generated skill symlinks
+.claude/
+frontend/.agents/
+frontend/.claude/
+
+# Local package store, runner log, per-session impl scratch plans/ledger
+.pnpm-store/
+.runner-phase0.log
+.impl-*.md
+scripts/results_ledger.txt

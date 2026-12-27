@@ -8,6 +8,7 @@ dependencies = [
     "django-cors-headers>=4.9.0",
     "djangorestframework>=3.18.3",
     "drf-spectacular>=0.30.0",
+    "httpx>=0.29.0",
     "python-dotenv>=1.2.4",
     "uvicorn>=0.58.0",
 ]
@@ -15,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2",
+    "pytest-asyncio>=1.5.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17",
 ]
@@ -30,7 +32,13 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 # Django generates migration class attributes without ClassVar annotations;
 # regenerating would reintroduce RUF012 (0b deviation, recorded in the slice doc).
 "*/migrations/*.py" = ["RUF012"]
+# Django's documented convention writes Meta.ordering/indexes/constraints as
+# lists; same rationale as the migrations ignore (1a deviation, recorded in
+# the slice doc).
+"*/models.py" = ["RUF012"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
