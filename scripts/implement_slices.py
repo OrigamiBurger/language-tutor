@@ -21,6 +21,7 @@ Usage:
   ./implement_slices.py --list          # show state and exit
   ./implement_slices.py --through-phase 1  # stop after the last slice of phase 1 (inclusive)
   ./implement_slices.py --through-slice 1f # stop after slice 1f (inclusive)
+  ./implement_slices.py --only 2b         # consider only these slices
 
 By default each verified slice is committed and pushed. Use --no-commit to
 disable both, or --no-push to commit locally without pushing. A commit-enabled
@@ -116,7 +117,7 @@ DEPENDS_ON = {
     "2a": ["0a", "0b", "0c", "0e"],
     "2b": ["0a", "0b", "0d", "1a"],
     "2c": ["0a", "0b", "0d", "1a", "2b"],
-    "2d": ["0a", "0b", "0c", "0d", "1a", "2a", "2b", "2c"],
+    "2d": ["0a", "0b", "0c", "0d", "1a", "2b", "2c"],
     "2e": ["0a", "0b", "0d", "1a", "1e", "2b", "2c", "2d"],
     "2f": ["1c", "1d", "1e", "1f", "2b", "2c", "2d", "2e"],
     "3a": ["1c", "1d", "1f", "2f"],
@@ -606,6 +607,8 @@ def main() -> int:
                         help="stop after the last slice of phase N (inclusive)")
     parser.add_argument("--through-slice", metavar="ID",
                         help="stop after this slice (inclusive)")
+    parser.add_argument("--only", nargs="+", metavar="ID",
+                        help="consider only these slices (still require their prerequisites)")
     parser.add_argument("--commit", action=argparse.BooleanOptionalAction, default=True,
                         help="commit each verified slice (default: enabled)")
     parser.add_argument("--push", action=argparse.BooleanOptionalAction, default=None,
@@ -624,7 +627,7 @@ def main() -> int:
     if args.through_phase is not None and args.through_slice:
         parser.error("use only one of --through-phase and --through-slice")
 
-    for sid in (args.reset or []) + (args.force or []):
+    for sid in (args.reset or []) + (args.force or []) + (args.only or []):
         if sid not in known_ids:
             parser.error(f"unknown slice id: {sid}")
 
@@ -654,6 +657,13 @@ def main() -> int:
                 parser.error(f"--force slice {sid} is beyond --through limit {stop_label}")
 
     scope = SLICES[:stop_index + 1]
+    only = set(args.only or [])
+    if only:
+        if stop_label is not None:
+            for sid in only:
+                if slice_index[sid] > stop_index:
+                    parser.error(f"--only slice {sid} is beyond --through limit {stop_label}")
+        scope = [entry for entry in scope if entry[0] in only]
 
     if args.reset:
         for sid in args.reset:
