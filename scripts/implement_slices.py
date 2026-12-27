@@ -21,6 +21,10 @@ Usage:
   ./implement_slices.py --list          # show state and exit
   ./implement_slices.py --through-phase 1  # stop after the last slice of phase 1 (inclusive)
   ./implement_slices.py --through-slice 1f # stop after slice 1f (inclusive)
+
+By default each verified slice is committed and pushed. Use --no-commit to
+disable both, or --no-push to commit locally without pushing. A commit-enabled
+run requires a clean working tree (the runner's state file is exempt).
 """
 
 import argparse
@@ -248,6 +252,75 @@ def repo_fingerprint() -> str:
             digest.update(b"<missing>")
         digest.update(b"\0")
     return digest.hexdigest()
+
+
+def slice_title(slice_id: str) -> str:
+    doc = doc_path(slice_id)
+    try:
+        for line in doc.read_text().splitlines():
+            if line.startswith("# "):
+                return line[2:].strip()
+    except OSError:
+        pass
+    return f"Slice {slice_id}"
+
+
+def git_dirty_lines(ignore_state: bool = False) -> list[str]:
+    rc, out = run_process(["git", "status", "--porcelain"])
+    if rc != 0:
+        return [out.strip() or "git status failed"]
+    dirty = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        path = line[3:].strip()
+        if ignore_state and path == "scripts/implement-state.json":
+            continue
+        dirty.append(line)
+    return dirty
+
+
+def git_preflight(push: bool) -> str | None:
+    dirty = git_dirty_lines(ignore_state=True)
+    if dirty:
+        sample = "; ".join(dirty[:8])
+        more = f" (+{len(dirty) - 8} more)" if len(dirty) > 8 else ""
+        return (
+            "working tree has uncommitted changes: "
+            + sample
+            + more
+            + ". Commit or stash them, or use --no-commit."
+        )
+    if push:
+        rc, _ = run_process(
+            ["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]
+        )
+        if rc != 0:
+            return "no upstream branch configured; set one or use --no-push."
+    return None
+
+
+def git_commit_and_push(slice_id: str, push: bool) -> tuple[bool, str]:
+    dirty = git_dirty_lines()
+    if not dirty:
+        return True, "no working-tree changes to commit"
+    rc, out = run_process(["git", "add", "-A"])
+    if rc != 0:
+        return False, "git add failed: " + truncate(out, 1500)
+    title = slice_title(slice_id)
+    body = "Verified by scripts/implement_slices.py (mechanical gate + slice-verify)."
+    rc, out = run_process(["git", "commit", "-m", title, "-m", body])
+    if rc != 0:
+        return False, "git commit failed: " + truncate(out, 1500)
+    rc, hash_out = run_process(["git", "rev-parse", "--short", "HEAD"])
+    commit_hash = hash_out.strip() if rc == 0 else "?"
+    message = f"committed {commit_hash} ({title})"
+    if push:
+        rc, out = run_process(["git", "push"])
+        if rc != 0:
+            return False, message + "; push failed: " + truncate(out, 1500)
+        message += "; pushed"
+    return True, message
 
 
 def result_path(slice_id: str, kind: str) -> Path:
@@ -533,7 +606,16 @@ def main() -> int:
                         help="stop after the last slice of phase N (inclusive)")
     parser.add_argument("--through-slice", metavar="ID",
                         help="stop after this slice (inclusive)")
+    parser.add_argument("--commit", action=argparse.BooleanOptionalAction, default=True,
+                        help="commit each verified slice (default: enabled)")
+    parser.add_argument("--push", action=argparse.BooleanOptionalAction, default=None,
+                        help="push after each slice commit (default: follows --commit)")
     args = parser.parse_args()
+
+    commit = args.commit
+    push = commit if args.push is None else args.push
+    if push and not commit:
+        parser.error("--push requires --commit; use --no-push with --no-commit")
 
     known_ids = {sid for sid, _ in SLICES}
     slice_index = {sid: index for index, (sid, _) in enumerate(SLICES)}
@@ -595,6 +677,16 @@ def main() -> int:
 
     force = set(args.force or [])
     attempted: set[str] = set()
+    has_work = any(
+        (state.get(sid, {}).get("status") != "done" or sid in force)
+        and dependencies_done(state, sid)
+        for sid, _ in scope
+    )
+    if commit and has_work:
+        problem = git_preflight(push)
+        if problem:
+            log(f"[git]     {problem}")
+            return 1
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     if stop_label is not None and stop_index < len(SLICES) - 1:
         log(f"[limit]   stopping after {stop_label} (inclusive)")
@@ -630,6 +722,23 @@ def main() -> int:
         }
         save_state(state)
         log(f"[{status}] {sid}: {truncate(reason.splitlines()[0] if reason else '', 180)}")
+
+        if status == "done":
+            if commit:
+                ok, detail = git_commit_and_push(sid, push)
+                log(f"[git]     {sid}: {truncate(detail, 400)}")
+                if not ok:
+                    return 1
+            continue
+
+        if commit:
+            dirty = git_dirty_lines(ignore_state=True)
+            if dirty:
+                log(
+                    f"[git]     stopping: {sid} is {status} and left uncommitted "
+                    "changes; resolve them before continuing"
+                )
+                return 1
 
     incomplete = [sid for sid, _ in scope if state.get(sid, {}).get("status") != "done"]
     counts: dict[str, int] = {}
